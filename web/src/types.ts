@@ -1,6 +1,15 @@
 export const TAGS = ['요리', '수선', '목공', '농사', '생활'] as const
 export type Tag = (typeof TAGS)[number] | (string & {})
 
+/** 지도 핀에 쓰는 태그 이모지. */
+export const TAG_EMOJI: Record<string, string> = {
+  요리: '🍲',
+  수선: '🧵',
+  목공: '🪚',
+  농사: '🌱',
+  생활: '🏡',
+}
+
 /** 태그의 일본어 표시명. 5개로 고정이므로 LLM에 맡기지 않는다. */
 export const TAG_JA: Record<string, string> = {
   전체: 'すべて',

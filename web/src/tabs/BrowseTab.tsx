@@ -1,13 +1,16 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { S } from '../strings'
 import { useClasses } from '../api/queries'
 import { Bi } from '../components/Bi'
 import { ClassCard } from '../components/ClassCard'
+import { NeighborhoodMap } from '../components/NeighborhoodMap'
 import { TAG_JA } from '../types'
 import type { ClassItem } from '../types'
 
 // 모듈 상수 — 매 렌더마다 새 배열을 만들면 아래 useMemo 가 항상 다시 돈다.
 const EMPTY: ClassItem[] = []
+
+type View = 'list' | 'map'
 
 export function BrowseTab({
   tag,
@@ -20,6 +23,8 @@ export function BrowseTab({
 }) {
   const { data, isPending, error } = useClasses()
   const classes = data?.classes ?? EMPTY
+  const [view, setView] = useState<View>('list')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   // 원본은 옵션 목록에만 기본값 '생활'을 쓰고 필터에는 안 써서
   // '생활'을 골라도 절대 매칭되지 않는 버그가 있었다. 양쪽을 통일한다.
@@ -36,12 +41,37 @@ export function BrowseTab({
     [shown],
   )
 
+  // 지도에서 고른 클래스. 아직 아무것도 안 골랐으면 방금 발행한 클래스를 보여준다.
+  const mapSelected =
+    shown.find((c) => c.id === selectedId) ?? shown.find((c) => c.id === highlightId) ?? null
+
   return (
     <div className="space-y-5">
-      <header>
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-bold text-ink">
           <Bi t={S.browse.heading} jaClass="text-2xl" />
         </h1>
+
+        <div role="tablist" aria-label="보기 방식" className="flex rounded-xl border border-line bg-surface p-1">
+          {(
+            [
+              ['list', S.browse.viewList],
+              ['map', S.browse.viewMap],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={view === id}
+              onClick={() => setView(id)}
+              className={`cursor-pointer rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+                view === id ? 'bg-heart-600 text-white' : 'text-ink-soft hover:bg-heart-50'
+              }`}
+            >
+              <Bi t={label} jaClass={view === id ? 'text-white opacity-80' : ''} />
+            </button>
+          ))}
+        </div>
       </header>
 
       <div role="radiogroup" aria-label={S.browse.tagLabel.ko} className="flex flex-wrap gap-2">
@@ -60,11 +90,7 @@ export function BrowseTab({
                 : 'border-line bg-surface text-ink hover:bg-heart-50'
             }`}
           >
-            <Bi
-              ko={t}
-              ja={TAG_JA[t] ?? ''}
-              jaClass={tag === t ? 'text-white opacity-80' : ''}
-            />
+            <Bi ko={t} ja={TAG_JA[t] ?? ''} jaClass={tag === t ? 'text-white opacity-80' : ''} />
           </button>
         ))}
       </div>
@@ -77,6 +103,20 @@ export function BrowseTab({
         <p className="py-8 text-center text-ink-faint">
           <Bi t={S.browse.empty} />
         </p>
+      ) : view === 'map' ? (
+        <div className="space-y-5">
+          <NeighborhoodMap
+            classes={shown}
+            selectedId={mapSelected?.id ?? null}
+            highlightId={highlightId}
+            onSelect={setSelectedId}
+          />
+          {mapSelected ? (
+            <div className="mx-auto max-w-2xl">
+              <ClassCard cls={mapSelected} highlight={mapSelected.id === highlightId} />
+            </div>
+          ) : null}
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start">
           {columns.map((col, ci) => (
