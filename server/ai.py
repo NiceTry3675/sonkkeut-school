@@ -27,7 +27,9 @@ _JA_PAIRS = [
 
 
 def get_client():
-    key = os.environ.get("OPENAI_API_KEY", "")
+    # BOM·공백 방어: Windows PowerShell 파이프로 등록한 환경변수에는
+    # U+FEFF 가 붙어올 수 있고, 그대로 두면 Authorization 헤더 인코딩이 죽는다.
+    key = os.environ.get("OPENAI_API_KEY", "").strip().lstrip("﻿").strip()
     if not key:
         return None
     from openai import OpenAI

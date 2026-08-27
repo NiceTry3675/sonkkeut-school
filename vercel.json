@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "uv pip install --python .vercel/python/.venv/bin/python -r requirements.txt",
+  "buildCommand": "npm --prefix web install && VITE_CLIENT_STORE=1 npm --prefix web run build",
+  "outputDirectory": "web/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "web/dist/**"
+    }
+  }
+}

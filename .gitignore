@@ -7,3 +7,6 @@ web/dist/
 classes.json
 notifications.json
 *.tmp*
+
+.vercel
+.env*

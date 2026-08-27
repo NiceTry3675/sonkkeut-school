@@ -176,6 +176,21 @@ export const S = {
     keyNeeded: p('API 키가 필요해요.', 'APIキーが必要です。'),
   },
 
+  // 서버 server/store.py 의 알림 문장과 동일해야 한다.
+  // 배포판(브라우저 저장소 모드)에서는 클라이언트가 이 템플릿으로 알림을 만든다.
+  noti: {
+    published: (title: string, titleJa: string): Pair =>
+      p(
+        `'${title}'가 동네에 올라갔어요. 신청이 오면 알려드릴게요.`,
+        `「${titleJa}」が町に公開されました。申し込みが入ったらお知らせします。`,
+      ),
+    applied: (title: string, titleJa: string, capacity: number | string): Pair =>
+      p(
+        `${title}에 새 수강 신청이 들어왔어요. 정원 ${capacity}명 중 1명이 채워졌어요.`,
+        `${titleJa}に新しい申し込みが入りました。定員${capacity}名のうち1名が埋まりました。`,
+      ),
+  },
+
   spinner: {
     stt: p('🎧 말씀을 받아 적는 중...', '🎧 お話を書き取っています…'),
     gen: p('✍️ AI 조교가 클래스 페이지를 쓰는 중...', '✍️ AI助手がクラスページを書いています…'),

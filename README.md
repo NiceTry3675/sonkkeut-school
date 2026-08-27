@@ -120,6 +120,27 @@ API 문서(파일 업로드로 STT 단독 테스트 가능): http://localhost:80
 - [ ] 소리 출력이 행사장 PA로 잡혀 있고 TTS가 실제로 들리는지
 - [ ] Windows 집중 지원 끄기, 화면 절전·자동 재부팅 비활성화
 
+## 배포 (Vercel)
+
+**https://sonkkeut-school.vercel.app** — `main` 브랜치에 push 하면 자동 배포됩니다.
+
+배포판과 로컬판의 차이 (알아둘 것):
+
+- **클래스·알림이 브라우저(localStorage)에 저장됩니다.** 서버리스에는 지속 파일시스템이 없지만,
+  데모 전 과정이 한 브라우저에서 일어나므로 문제가 없습니다. 기기를 바꾸면 상태도 새로 시작합니다.
+- **배포판 초기화**: 알림은 `알림 비우기` 버튼, 전체(클래스 포함)는 브라우저 콘솔에서
+  `localStorage.clear()` 후 새로고침.
+- **업로드 한도 ~4.5MB** (Vercel 요청 본문 제한). 내장 녹음본(2.8/3.2MB)은 통과하도록
+  16kHz 로 맞춰져 있습니다. 직접 올리는 파일은 mp3·m4a 권장.
+- HTTPS 라서 **어느 컴퓨터에서든 마이크가 동작**합니다 (localhost 제약 없음).
+- URL 을 아는 사람은 누구나 STT·생성·TTS 를 호출해 **API 비용을 쓸 수 있습니다.**
+  발표 전까지 URL 을 공개하지 말고, 행사가 끝나면 키를 회전하거나 배포를 내리세요.
+- `OPENAI_API_KEY` 는 Vercel 프로젝트 환경변수(Production)에 있습니다. 값을 바꾸면 재배포 필요.
+
+구조: 파이썬 백엔드는 `server/` 패키지이고, `api/index.py` 는 Vercel 진입점(전부를 FastAPI 로
+넘기는 셈)입니다. `vercel.json` 의 installCommand 가 파이썬 의존성을 venv 에 직접 설치합니다 —
+루트에 package.json 이 있으면 Vercel 이 npm 설치만 하기 때문입니다.
+
 ## 비용 감각
 
 시연 1회당 GPT-Transcribe(1~2분) + gpt-5.6-sol + TTS 합쳐 수십 원 수준입니다.
@@ -127,7 +148,7 @@ API 문서(파일 업로드로 STT 단독 테스트 가능): http://localhost:80
 ## 구조
 
 ```
-api/                FastAPI 백엔드
+server/             FastAPI 백엔드 (api/index.py 는 Vercel 진입점)
   config.py         경로·모델·LANG_OPTIONS·SAMPLE_CLASSES·SYSTEM_PROMPT
   store.py          JSON 저장소 (원자적 쓰기 + Lock)
   ai.py             STT / 클래스 생성 / TTS
@@ -144,12 +165,12 @@ notifications.json  어르신 알림 (자동 생성)
 ## 손대면 안 되는 것들 (실측으로 확인된 제약)
 
 - `gpt-transcribe` 는 `languages`(**복수**, 리스트)를 받습니다. `whisper-1` 은 `language`(단수)입니다.
-  `api/ai.py` 의 `STT_MODEL.startswith("gpt-")` 분기를 "정리"하면 한·일 혼합 인식 옵션이 조용히 사라집니다.
+  `server/ai.py` 의 `STT_MODEL.startswith("gpt-")` 분기를 "정리"하면 한·일 혼합 인식 옵션이 조용히 사라집니다.
 - `gpt-5.6-sol` 은 `temperature` 를 거부합니다. `temperature` 나 `max_tokens` 를 추가하지 마세요.
   `response_format={"type": "json_object"}` 는 유지해야 합니다.
 - **STT는 컨테이너를 파일명 확장자와 mime 으로 판별합니다.** 브라우저는 `audio/webm;codecs=opus` 를 주는데,
   이걸 `interview.wav` / `audio/wav` 로 보내면 `400 This model does not support the format you provided.` 가 납니다.
-  `api/main.py` 의 mime→확장자 매핑과 `web/src/lib/format.ts` 의 `extForMime` 이 이걸 막고 있습니다.
+  `server/main.py` 의 mime→확장자 매핑과 `web/src/lib/format.ts` 의 `extForMime` 이 이걸 막고 있습니다.
 - 어르신 화면의 `1.8rem / line-height 1.5 / 600` 은 디자인 취향이 아니라 제품의 주장입니다. 줄이지 마세요.
 - 알림의 `time` 은 서버가 미리 포맷한 문자열(`"08월 27일 14:30"`)입니다.
   자바스크립트에서 `new Date()` 로 다시 파싱하면 `Invalid Date` 가 됩니다. 그대로 출력하세요.

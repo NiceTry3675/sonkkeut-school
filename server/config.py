@@ -12,8 +12,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
-CLASSES_FILE = ROOT / "classes.json"
-NOTI_FILE = ROOT / "notifications.json"
+# Vercel 서버리스는 프로젝트 경로가 읽기 전용이라 /tmp 만 쓸 수 있다.
+# (배포판 프론트는 어차피 브라우저 저장소를 쓰므로 이 파일들은 안전망일 뿐이다.)
+_DATA_DIR = Path("/tmp") if os.environ.get("VERCEL") else ROOT
+CLASSES_FILE = _DATA_DIR / "classes.json"
+NOTI_FILE = _DATA_DIR / "notifications.json"
 DIST_DIR = ROOT / "web" / "dist"
 
 # override=False (기본값) — 셸에서 미리 설정한 키가 우선한다.
