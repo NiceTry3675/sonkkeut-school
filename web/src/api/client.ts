@@ -9,7 +9,7 @@ const BASE = '/api'
 // Vercel 빌드에서만 1 로 설정된다 (vercel.json 의 buildCommand).
 // 서버리스에는 지속 파일시스템이 없어 클래스·알림을 브라우저에 저장한다.
 // AI 호출(STT·생성·TTS)은 모드와 무관하게 항상 서버가 한다.
-const CLIENT_STORE = import.meta.env.VITE_CLIENT_STORE === '1'
+export const CLIENT_STORE = import.meta.env.VITE_CLIENT_STORE === '1'
 
 export class ApiError extends Error {
   status?: number

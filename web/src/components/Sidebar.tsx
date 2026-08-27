@@ -1,3 +1,4 @@
+import { CLIENT_STORE } from '../api/client'
 import { S } from '../strings'
 import { Bi } from './Bi'
 import { Callout } from './ui'
@@ -67,6 +68,23 @@ export function Sidebar({
             <Bi t={S.sidebar.langHelp} jaClass="text-ink-faint" />
           </span>
         </label>
+
+        {CLIENT_STORE ? (
+          <button
+            onClick={() => {
+              // 배포판은 클래스·알림이 브라우저에 저장되므로 이걸로 완전 초기화된다.
+              try {
+                localStorage.clear()
+              } catch {
+                /* ignore */
+              }
+              location.reload()
+            }}
+            className="w-full cursor-pointer rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink-soft transition hover:bg-heart-50"
+          >
+            <Bi t={S.sidebar2.resetBtn} />
+          </button>
+        ) : null}
 
         {config ? (
           <p className="text-xs text-ink-faint">
