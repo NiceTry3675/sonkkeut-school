@@ -10,6 +10,7 @@ import { Button, Callout, Expander, Field, Spinner, TextInput } from '../compone
 import { clamp } from '../lib/format'
 import { Recorder } from './Recorder'
 import type { ClassDraft } from '../types'
+import type { DemoRecording } from '../lib/demos'
 
 type Phase = 'idle' | 'stt' | 'gen'
 
@@ -17,10 +18,12 @@ export function TeachTab({
   langs,
   hasKey,
   onPublished,
+  onLangChange,
 }: {
   langs: string[]
   hasKey: boolean
   onPublished: (id: string) => void
+  onLangChange: (index: number) => void
 }) {
   const [transcript, setTranscript] = useState('')
   const [fallbackText, setFallbackText] = useState('')
@@ -36,6 +39,20 @@ export function TeachTab({
   // 녹음이 불가능하면 백업 입력칸이 저절로 펼쳐진다 —
   // 포팅에서 가장 값어치 높은 복원력 기능. effect 없이 렌더 중에 파생한다.
   const showFallback = fallbackOpen ?? isRecorderFailure(recorder.status)
+
+  async function loadDemo(demo: DemoRecording) {
+    try {
+      const res = await fetch(demo.url)
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+      const file = new File([await res.blob()], demo.fileName, { type: 'audio/wav' })
+      await recorder.loadFile(file)
+      // 이 녹음본의 언어로 사이드바를 자동 설정 — '일본어로 바꾸는 걸 깜빡'을 없앤다.
+      onLangChange(demo.langIndex)
+      toast(S.recorder.langSet(demo.langLabel), 'info')
+    } catch (e) {
+      toast(S.error.load(toMessage(e)), 'error')
+    }
+  }
 
   async function onCreate() {
     if (!hasKey) return toast(S.toast.noKey, 'error')
@@ -109,6 +126,8 @@ export function TeachTab({
         onStart={recorder.start}
         onStop={recorder.stop}
         onReset={recorder.reset}
+        onFile={recorder.loadFile}
+        onDemo={loadDemo}
       />
 
       <Expander

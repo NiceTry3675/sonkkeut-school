@@ -76,7 +76,7 @@ export default function App() {
             className={active !== t.id ? 'hidden' : ''}
           >
             {t.id === 'teach' ? (
-              <TeachTab langs={langs} hasKey={hasKey} onPublished={onPublished} />
+              <TeachTab langs={langs} hasKey={hasKey} onPublished={onPublished} onLangChange={setLangIndex} />
             ) : t.id === 'browse' ? (
               <BrowseTab tag={tag} onTagChange={setTag} highlightId={highlightId} />
             ) : (

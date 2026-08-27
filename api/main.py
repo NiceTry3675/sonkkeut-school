@@ -61,6 +61,20 @@ _EXT = {
     "audio/flac": "flac",
 }
 
+# 확장자 -> mime. 업로드 파일의 content_type 을 믿을 수 없을 때 쓴다.
+_MIME_BY_EXT = {
+    "webm": "audio/webm",
+    "ogg": "audio/ogg",
+    "oga": "audio/ogg",
+    "m4a": "audio/mp4",
+    "mp4": "audio/mp4",
+    "mp3": "audio/mpeg",
+    "mpga": "audio/mpeg",
+    "mpeg": "audio/mpeg",
+    "wav": "audio/wav",
+    "flac": "audio/flac",
+}
+
 _SK_RE = re.compile(r"sk-[A-Za-z0-9_\-]{8,}")
 
 
@@ -160,11 +174,17 @@ def api_transcribe(audio: UploadFile = File(...), langs: list[str] = Form(defaul
         raise HTTPException(413, "녹음이 너무 길어요. 2분 이내로 다시 녹음해 주세요.")
 
     # Chrome 은 "audio/webm;codecs=opus" 를 보낸다 — 파라미터를 떼고 봐야 한다.
-    ctype = (audio.content_type or "audio/webm").split(";")[0].strip().lower()
-    ext = _EXT.get(ctype, "webm")
-    name = audio.filename or f"interview.{ext}"
-    if "." not in name:
-        name = f"{name}.{ext}"
+    ctype = (audio.content_type or "").split(";")[0].strip().lower()
+    name = audio.filename or ""
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+
+    # 업로드한 파일은 브라우저가 빈 문자열이나 application/octet-stream 을 주기도 한다.
+    # 그럴 때는 확장자를 신뢰한다. OpenAI 는 파일명 확장자로 컨테이너를 판별한다.
+    if ctype not in _EXT:
+        ctype = _MIME_BY_EXT.get(ext, "audio/webm")
+    if ext not in _MIME_BY_EXT:
+        ext = _EXT[ctype]
+        name = f"{name or 'interview'}.{ext}"
 
     try:
         return {"transcript": transcribe(_client(), raw, langs or ["ko"], name, ctype)}
