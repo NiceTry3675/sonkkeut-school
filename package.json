@@ -1,0 +1,17 @@
+{
+  "name": "sonkkeut-school",
+  "private": true,
+  "version": "1.0.0",
+  "description": "손끝 학교 — 어르신 음성 인터뷰로 클래스 페이지를 만드는 데모",
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta -k \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "\".venv\\Scripts\\python.exe\" -m uvicorn api.main:app --reload --reload-dir api --host 127.0.0.1 --port 8000",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "\".venv\\Scripts\\python.exe\" -m uvicorn api.main:app --host 127.0.0.1 --port 8000",
+    "reset": "node -e \"for (const f of ['classes.json','notifications.json']) { try { require('fs').unlinkSync(f); console.log('삭제:', f) } catch { console.log('없음:', f) } }\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

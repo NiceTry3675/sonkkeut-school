@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* ---- 서체 ---------------------------------------------------------- */
+  /* CDN 금지 — 행사장 네트워크에 의존하면 안 된다. 전부 로컬 폰트 폴백.
+     일본어 폴백(Yu Gothic UI / Meiryo)이 스택에 있어야 병기가 깨지지 않는다. */
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
+    "Malgun Gothic", "맑은 고딕", "Yu Gothic UI", "Meiryo", "Noto Sans KR",
+    "Noto Sans JP", system-ui, -apple-system, sans-serif;
+
+  /* ---- 🧡 팔레트 ------------------------------------------------------ */
+  /* 대비 규칙: 흰 글씨를 얹는 주황은 600/700. 500은 장식 전용(흰 글씨 2.9:1로 AA 미달). */
+  --color-heart-50: #fff8f1;
+  --color-heart-100: #ffecd9;
+  --color-heart-200: #fed7aa;
+  --color-heart-300: #fdba74;
+  --color-heart-400: #fb923c;
+  --color-heart-500: #f97316;
+  --color-heart-600: #ea580c;
+  --color-heart-700: #c2410c;
+  --color-heart-800: #9a3412;
+
+  --color-ink: #1f2430;
+  --color-ink-soft: #5b6273;
+  --color-ink-faint: #8b91a1;
+  --color-paper: #fffdfa;
+  --color-surface: #ffffff;
+  --color-line: #ece6dd;
+
+  --color-ok-fg: #166534;
+  --color-ok-bg: #f0fdf4;
+  --color-ok-line: #bbf7d0;
+  --color-info-fg: #1e40af;
+  --color-info-bg: #eff6ff;
+  --color-info-line: #bfdbfe;
+  --color-warn-fg: #92400e;
+  --color-warn-bg: #fffbeb;
+  --color-warn-line: #fde68a;
+  --color-bad-fg: #991b1b;
+  --color-bad-bg: #fef2f2;
+  --color-bad-line: #fecaca;
+
+  /* ---- 어르신 화면 타입 스케일 ---------------------------------------- */
+  /* 원본 Streamlit의 인라인 스타일 수치를 그대로 옮긴 것. 줄이지 말 것 —
+     큰 글씨 자체가 이 서비스의 주장이다. */
+  --text-senior: 1.8rem;
+  --text-senior--line-height: 1.5;
+  --text-senior-meta: 1.1rem;
+  --text-senior-meta--line-height: 1.4;
+  --text-senior-empty: 2rem;
+  --text-senior-empty--line-height: 1.4;
+  --text-senior-btn: 1.375rem;
+  --text-senior-btn--line-height: 1.2;
+
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(31 36 48 / 0.05), 0 10px 30px -18px rgb(31 36 48 / 0.28);
+  --shadow-senior: 0 2px 4px rgb(31 36 48 / 0.06), 0 14px 40px -22px rgb(31 36 48 / 0.35);
+
+  --animate-balloon: balloon 2.6s ease-in forwards;
+  --animate-toast-in: toast-in 0.18s ease-out;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light; /* 행사장에서 OS 테마가 뒤집혀도 대비가 깨지지 않게 고정 */
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    /* 한국어·일본어가 단어 중간에서 끊기지 않게. 병기 때문에 줄이 길어지므로 필수. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-hidden ring-2 ring-heart-400 ring-offset-2 ring-offset-paper;
+  }
+}
+
+/* v4에서 기본 border 색이 currentColor로 바뀌었다 — border-line을 반드시 명시한다. */
+@utility card {
+  @apply rounded-card border border-line bg-surface p-5 shadow-card;
+}
+
+@utility card-senior {
+  @apply rounded-card border border-line bg-surface p-7 shadow-senior;
+}
+
+@keyframes balloon {
+  from {
+    transform: translate3d(0, 0, 0) scale(var(--scale, 1));
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), -118vh, 0) scale(var(--scale, 1));
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-balloon {
+    animation: none;
+    opacity: 0;
+  }
+}
